@@ -1,3 +1,6 @@
+-- Menu Ilha Bela
+-- LocalScript: coloque em StarterPlayer > StarterPlayerScripts
+
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -1986,15 +1989,32 @@ local function voarAte(destino, geracao)
 	return false
 end
 
-local function dispararPrompt(prompt)
-	return pcall(function()
-		if fireproximityprompt then
-			fireproximityprompt(prompt)
-		else
-			prompt:InputHoldBegin()
-			task.wait(prompt.HoldDuration + 0.2)
-			prompt:InputHoldEnd()
+-- deixa o prompt dos elfos tocável (mobile); em task.spawn para não travar o menu
+task.spawn(function()
+	local atividades = workspace:WaitForChild("AtividadesNatal")
+	local function configurar(obj)
+		if obj:IsA("ProximityPrompt") and obj.ObjectText == "Elfo do Papai Noel" then
+			obj.ClickablePrompt = true
 		end
+	end
+	for _, obj in ipairs(atividades:GetDescendants()) do
+		configurar(obj)
+	end
+	atividades.DescendantAdded:Connect(configurar)
+end)
+
+local function dispararPrompt(prompt)
+	if fireproximityprompt then
+		pcall(fireproximityprompt, prompt)
+		task.wait(prompt.HoldDuration + 0.3)
+		if not prompt:IsDescendantOf(workspace) or not prompt.Enabled then return end
+	end
+	-- se o elfo continua ativo, segura o prompt (funciona também no celular)
+	pcall(function()
+		prompt.RequiresLineOfSight = false
+		prompt:InputHoldBegin()
+		task.wait(prompt.HoldDuration + 0.2)
+		prompt:InputHoldEnd()
 	end)
 end
 
