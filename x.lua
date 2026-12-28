@@ -1,6 +1,3 @@
--- Menu Ilha Bela
--- LocalScript: coloque em StarterPlayer > StarterPlayerScripts
-
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
